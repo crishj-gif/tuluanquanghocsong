@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Vật Lý Đại Cương - Giao Thoa Ánh Sáng</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" xintegrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" xintegrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" xintegrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"></script>
+
+    <style>
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #c7c7c7;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+        
+        /* Sidebar transition */
+        .sidebar-transition {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        /* Latex content spacing */
+        .katex-display {
+            margin: 1em 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        
+        /* Solution box transition */
+        .solution-enter {
+            transition: all 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .solution-enter.show {
+            max-height: 2000px; /* Large enough value */
+            opacity: 1;
+        }
+        .sc-contact-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 9999; 
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: Arial, sans-serif; /* Giữ Arial cho footer cho hiện đại */
+            padding: 10px 0;
+        }
+        .sc-footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .sc-left-content {
+            color: #9ca3af;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .sc-brand-name {
+            font-weight: bold;
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .sc-right-content {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .sc-social-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-size: 18px;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        .sc-social-btn:hover {
+            transform: translateY(-3px) scale(1.1);
+        }
+        /* Tooltip */
+        .sc-tooltip {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: white;
+            color: #333;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .sc-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+        }
+        .sc-social-btn:hover .sc-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+        /* Button Colors */
+        .btn-phone { background: linear-gradient(135deg, #4ade80, #15803d); }
+        .btn-facebook { background: linear-gradient(135deg, #18ACFE, #0163E0); }
+        .btn-tiktok { background: linear-gradient(135deg, #374151, #000000); border: 1px solid #4b5563; }
+        .btn-instagram { background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045); }
+        
+        @media (max-width: 600px) {
+            .sc-footer-container { flex-direction: column-reverse; gap: 10px; }
+            .header-logo { height: 60px; } /* Logo nhỏ hơn trên mobile */
+        }
+        .logo-container {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+
+        .website-logo {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-slate-800 font-sans h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 w-full bg-white border-b z-20 px-4 py-3 flex items-center justify-between shadow-sm h-16">
+        <div class="flex items-center gap-2 text-indigo-700 font-bold text-lg">
+            <i data-lucide="book-open" class="w-6 h-6"></i>
+            <span>Vật Lý Đại Cương</span>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 rounded-md hover:bg-gray-100">
+            <i data-lucide="menu" class="w-6 h-6" id="menu-icon"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-10 hidden md:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="fixed inset-y-0 left-0 z-20 w-80 bg-white border-r sidebar-transition transform -translate-x-full md:translate-x-0 md:relative flex flex-col shadow-lg md:shadow-none pt-16 md:pt-0">
+        <div class="p-4 border-b bg-indigo-50">
+            <div class="hidden md:flex items-center gap-2 mb-4 text-indigo-800 font-bold text-xl">
+                <i data-lucide="book-open" class="w-6 h-6"></i>
+                <span>Bài Tập Tự Luận Quang Học Sóng</span>
+            </div>
+            <div class="relative">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"></i>
+                <input 
+                    type="text" 
+                    id="search-input"
+                    placeholder="Tìm kiếm bài tập..." 
+                    class="w-full pl-9 pr-4 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none"
+                >
+            </div>
+        </div>
+
+        <div id="exercise-list" class="flex-1 overflow-y-auto p-2 space-y-1 custom-scrollbar">
+            <!-- Exercise items will be injected here -->
+        </div>
+        
+        <div class="p-4 border-t text-xs text-center text-gray-400">
+            Tổng hợp 16 bài tập từ tài liệu
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col h-full w-full pt-16 md:pt-0 overflow-hidden relative">
+        <div id="main-scroll-area" class="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar scroll-smooth">
+            <div class="max-w-4xl mx-auto space-y-6 pb-20">
+                
+                <!-- Header Card -->
+                <div id="header-card" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 hidden">
+                    <div class="flex items-center gap-3 text-indigo-600 mb-4">
+                        <span class="px-3 py-1 bg-indigo-100 rounded-full text-xs font-bold uppercase tracking-wider">
+                            Bài tập
+                        </span>
+                        <span id="exercise-id-display" class="text-sm font-medium text-gray-400">ID: 1</span>
+                    </div>
+                    <h1 id="exercise-title-display" class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+                        Title
+                    </h1>
+                </div>
+
+                <!-- Content Card -->
+                <div id="content-card" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 hidden">
+                    <!-- Image Container -->
+                    <div id="image-container" class="mb-6 rounded-xl overflow-hidden border border-gray-200 hidden">
+                        <img id="exercise-image" src="" alt="Exercise Illustration" class="w-full h-auto object-contain max-h-[400px] bg-gray-50">
+                        <div class="p-2 bg-gray-50 text-center text-xs text-gray-500 italic border-t border-gray-200">
+                            Hình minh họa bài tập
+                        </div>
+                    </div>
+
+                    <!-- Question Content -->
+                    <div class="prose prose-indigo max-w-none mb-8">
+                        <div id="exercise-content" class="text-gray-700 leading-relaxed space-y-4 text-base md:text-lg">
+                            <!-- Content goes here -->
+                        </div>
+                    </div>
+
+                    <!-- Solution Section -->
+                    <div class="border-t border-gray-100 pt-6">
+                        <button 
+                            id="toggle-solution-btn"
+                            onclick="toggleSolution()"
+                            class="flex items-center gap-2 text-indigo-600 font-semibold hover:text-indigo-800 transition-colors focus:outline-none"
+                        >
+                            <i data-lucide="eye" class="w-5 h-5"></i>
+                            <span>Xem lời giải chi tiết</span>
+                        </button>
+
+                        <div id="solution-container" class="solution-enter mt-4">
+                            <div class="bg-indigo-50 rounded-xl p-6 border border-indigo-100">
+                                <h3 class="text-indigo-800 font-bold text-lg mb-4 flex items-center gap-2">
+                                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                                    Hướng dẫn giải
+                                </h3>
+                                <div id="solution-content" class="prose prose-indigo max-w-none text-gray-800 space-y-3">
+                                    <!-- Solution content injected here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden flex flex-col items-center justify-center h-full text-gray-400 py-20">
+                    <i data-lucide="book-open" class="w-16 h-16 mb-4 opacity-20"></i>
+                    <p>Chọn một bài tập để xem chi tiết</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data with Solutions
+        const exercises = [
+            {
+                id: 1,
+                title: "Bài 1: Giao thoa khe Y-âng",
+                content: `Khoảng cách giữa hai khe trong máy giao thoa Yâng là $l=1~mm$. Khoảng cách từ màn quan sát tới mặt phẳng chứa hai khe $D=3~m$. Khi toàn bộ hệ thống đặt trong không khí. Người ta đo được khoảng cách giữa hai vân sáng liên tiếp $i=1,5~mm$.<br><br>
+                a) Tìm bước sóng của ánh sáng tới.<br>
+                b) Xác định vị trí của vân sáng thứ ba và vân tối thứ tư.<br>
+                c) Đặt trước một trong hai khe sáng một bản mỏng phẳng có hai mặt song song, chiết suất $n=1,5$, bề dày $e=10~\\mu m$. Xác định độ dịch chuyển của hệ thống vân giao thoa trên màn quan sát.<br>
+                d) Trong câu hỏi c) nếu đổ đầy nước (chiết suất $n^{\\prime}=1,33$) vào khoảng cách giữa màn quan sát và mặt phẳng chứa các khe thì hệ thống vân giao thoa có gì thay đổi? Hãy tính khoảng cách giữa hai vân sáng liên tiếp trong trường hợp này.`,
+                solution: `
+                <strong>a) Tìm bước sóng $\\lambda$:</strong><br>
+                Ta có công thức khoảng vân: $i = \\frac{\\lambda D}{a}$<br>
+                Suy ra: $\\lambda = \\frac{ia}{D} = \\frac{1,5 \\cdot 10^{-3} \\cdot 1 \\cdot 10^{-3}}{3} = 0,5 \\cdot 10^{-6}~m = 0,5~\\mu m$.<br><br>
+                
+                <strong>b) Vị trí vân sáng thứ 3 và vân tối thứ 4:</strong><br>
+                - Vân sáng bậc $k$: $x_s = k i$. Vân sáng thứ 3 ứng với $k=3$:<br>
+                $x_{s3} = 3 \\cdot 1,5 = 4,5~mm$.<br>
+                - Vân tối thứ $k$: $x_t = (k - 0,5)i$. Vân tối thứ 4 ứng với $k=4$:<br>
+                $x_{t4} = (4 - 0,5)i = 3,5 \\cdot 1,5 = 5,25~mm$.<br><br>
+                
+                <strong>c) Độ dịch chuyển hệ vân khi đặt bản mỏng:</strong><br>
+                Khi đặt bản mỏng chiết suất $n$, bề dày $e$ trước một khe, hệ vân dịch chuyển về phía khe có bản mỏng một đoạn:<br>
+                $x_0 = \\frac{D(n-1)e}{a}$<br>
+                Thay số: $x_0 = \\frac{3(1,5 - 1) \\cdot 10 \\cdot 10^{-6}}{1 \\cdot 10^{-3}} = \\frac{3 \\cdot 0,5 \\cdot 10^{-5}}{10^{-3}} = 1,5 \\cdot 10^{-2}~m = 1,5~cm$.<br><br>
+                
+                <strong>d) Khi đổ đầy nước ($n' = 1,33$):</strong><br>
+                - Hệ thống vân vẫn dịch chuyển nhưng khoảng vân thay đổi.<br>
+                - Bước sóng trong nước: $\\lambda' = \\frac{\\lambda}{n'}$.<br>
+                - Khoảng vân mới: $i' = \\frac{\\lambda' D}{a} = \\frac{\\lambda D}{n' a} = \\frac{i}{n'}$.<br>
+                $i' = \\frac{1,5}{1,33} \\approx 1,128~mm$.
+                `
+            },
+            {
+                id: 2,
+                title: "Bài 2: Giao thoa với màn chắn",
+                image: "https://i.postimg.cc/g2S5Rq4r/hinhbai2.png",
+                content: `Chùm ánh sáng đơn sắc phát ra từ một khe sáng hẹp F (hình vẽ), được rọi tới một màn E cách khe sáng một đoạn $FC=1m$. Trên màn E có hai khe hẹp $F_{1}$ và $F_{2}$ song song với nhau và cách đều khe sáng F. Khoảng cách giữa hai khe $F_1$, $F_{2}$ bằng $l=1~mm$. Song song với màn E và cách màn E một đoạn $E=1,20~m$, người ta đặt một màn quan sát các vân giao thoa P, vân sáng giữa nằm tại O.<br><br>
+                a) Khoảng cách giữa hai vân sáng liên tiếp bằng $i=0,6~mm$. Tìm bước sóng của ánh sáng phát ra từ khe sáng F.<br>
+                b) Trước khe $F_{1}$, người ta đặt một bản mỏng trong suốt hai mặt song song, dày $e=2~\\mu m$, và có chiết suất $n=1,5$. Xác định vị trí mới của vân sáng giữa. Hỏi phải dịch khe sáng F một đoạn bằng bao nhiêu theo chiều nào theo phương vuông góc với CO để đưa vân sáng giữa về lại vị trí O.<br>
+                c) Đưa khe F về vị trí ban đầu, bản mỏng được lấy ra khỏi hệ thống. Giả sử khe F phát ra ánh sáng trắng. Quan sát vân tối thứ 15 kể từ O. Hỏi nếu đem phân tích quang phổ ánh sáng tại điểm quan sát thì trong quang phổ này sẽ thiếu bao nhiêu vạch so với quang phổ thấy được (có bước sóng từ $0,4~\\mu m$ đến $0,7~\\mu m$). Tính bước sóng của các vạch đó.`,
+                solution: `
+                <strong>a) Tìm bước sóng $\\lambda$:</strong><br>
+                Khoảng vân $i = \\frac{\\lambda D}{a}$. Ở đây $D = E = 1,2~m$ (khoảng cách từ hai khe đến màn), $a = l = 1~mm$.<br>
+                $\\lambda = \\frac{ia}{D} = \\frac{0,6 \\cdot 10^{-3} \\cdot 1 \\cdot 10^{-3}}{1,2} = 0,5 \\cdot 10^{-6}~m = 0,5~\\mu m$.<br><br>
+
+                <strong>b) Dịch chuyển vân và nguồn:</strong><br>
+                - Khi đặt bản mỏng trước $F_1$, hệ vân dời về phía $F_1$. Độ dời:<br>
+                $x_0 = \\frac{D(n-1)e}{a} = \\frac{1,2(1,5-1) \\cdot 2 \\cdot 10^{-6}}{10^{-3}} = 1,2 \\cdot 10^{-3}~m = 1,2~mm$.<br>
+                - Để đưa vân trung tâm về lại O, ta phải dịch nguồn F ngược chiều dời của hệ vân (tức là dịch F về phía đối diện với $F_1$, hay dịch xuống dưới nếu $F_1$ ở trên).<br>
+                - Áp dụng quy tắc dời nguồn: Độ dời $y$ của nguồn F liên hệ với độ dời $x_0$ của hệ vân theo công thức: $\\frac{y}{d} = \\frac{x_0}{D}$ (với $d = FC = 1m$).<br>
+                $y = x_0 \\frac{d}{D} = 1,2 \\cdot \\frac{1}{1,2} = 1~mm$.<br>
+                Vậy cần dịch F một đoạn $1~mm$ về phía đối diện khe $F_1$.<br><br>
+
+                <strong>c) Giao thoa ánh sáng trắng:</strong><br>
+                - Vị trí đang xét là vị trí vân tối thứ 15 (kể từ O) của ánh sáng $\\lambda = 0,5~\\mu m$.<br>
+                Vân tối thứ 15 ứng với $k=14$ (hoặc coi khoảng cách là $14,5i$).<br>
+                Tọa độ điểm M: $x_M = 14,5 \\cdot i = 14,5 \\cdot 0,6 = 8,7~mm$.<br>
+                - Tại M, các bức xạ bị tắt (thiếu vạch) thỏa mãn điều kiện vân tối:<br>
+                $x_M = (k + 0,5) \\frac{\\lambda' D}{a} \\Rightarrow \\lambda' = \\frac{ax_M}{(k+0,5)D}$<br>
+                $\\lambda' = \\frac{10^{-3} \\cdot 8,7 \\cdot 10^{-3}}{(k+0,5) \\cdot 1,2} = \\frac{7,25 \\cdot 10^{-6}}{k+0,5}~(m) = \\frac{7,25}{k+0,5}~(\\mu m)$.<br>
+                - Cho $0,4 \\le \\lambda' \\le 0,7$:<br>
+                $0,4 \\le \\frac{7,25}{k+0,5} \\le 0,7 \\Rightarrow 9,85 \\le k \\le 17,6$.<br>
+                Vậy $k$ nhận các giá trị nguyên: $10, 11, 12, 13, 14, 15, 16, 17$.<br>
+                Có 8 vạch tối thiếu trong quang phổ.<br>
+                Bước sóng: $\\lambda_{10} = \\frac{7,25}{10,5} \\approx 0,69~\\mu m; ... ; \\lambda_{17} = \\frac{7,25}{17,5} \\approx 0,41~\\mu m$.
+                `
+            },
+            {
+                id: 3,
+                title: "Bài 3: Lưỡng lăng kính Frenen",
+                content: `Một lăng kính Frenen có góc chiết quang rất nhỏ, chiết suất $n=1,5$. Cách lưỡng lăng kính $d=36~cm$, người ta đặt một khe sáng song song với các đường cạnh của lăng kính, các ảnh thu được cách nhau $l=1~mm$.<br><br>
+                a) Tính góc chiết quang của lưỡng lăng kính.<br>
+                b) Ánh sáng chiếu vào hệ thống có bước sóng $\\lambda=0,5\\mu m$. Xác định bề rộng vân sáng và vị trí của vân tối thứ bảy trên màn quan sát đặt cách kính $1,5~m$.<br>
+                c) Nếu đồng thời chiếu vào hệ thống hai ánh sáng đơn sắc có bước sóng $\\lambda_{1}=0,5\\mu m$ và $\\lambda_{2}=0,6\\mu m$ thì hình giao thoa trên màn quan sát có gì thay đổi? Xác định vị trí tại đó các vân sáng của hai hệ vân trùng nhau.`,
+                solution: `
+                <strong>a) Tính góc chiết quang A:</strong><br>
+                Khoảng cách giữa hai ảnh ảo $S_1, S_2$ là $a = l = 1~mm$.<br>
+                Công thức lưỡng lăng kính: $a = 2d(n-1)A$.<br>
+                Suy ra: $A = \\frac{a}{2d(n-1)} = \\frac{10^{-3}}{2 \\cdot 0,36 \\cdot (1,5 - 1)} = \\frac{10^{-3}}{0,36} \\approx 0,00278~rad \\approx 9,5'$.<br><br>
+
+                <strong>b) Khoảng vân và vị trí vân tối:</strong><br>
+                - Khoảng cách từ nguồn đến màn $D = d + d'$, với $d'$ là khoảng cách từ kính đến màn ($1,5m$).<br>
+                $D = 0,36 + 1,5 = 1,86~m$.<br>
+                - Khoảng vân: $i = \\frac{\\lambda D}{a} = \\frac{0,5 \\cdot 10^{-6} \\cdot 1,86}{10^{-3}} = 0,93~mm$.<br>
+                - Vân tối thứ 7 cách vân trung tâm: $x_{t7} = (6 + 0,5)i = 6,5 \\cdot 0,93 = 6,045~mm$.<br><br>
+
+                <strong>c) Trùng nhau của hai hệ vân:</strong><br>
+                Vị trí trùng nhau: $x = k_1 i_1 = k_2 i_2$.<br>
+                $\\frac{k_1}{k_2} = \\frac{i_2}{i_1} = \\frac{\\lambda_2}{\\lambda_1} = \\frac{0,6}{0,5} = \\frac{6}{5}$.<br>
+                Vậy các vị trí trùng nhau ứng với $k_1$ là bội của 6 ($0, \\pm 6, \\pm 12...$) và $k_2$ là bội của 5.<br>
+                Khoảng vân trùng: $i_{\\equiv} = 6 i_1 = 6 \\cdot 0,93 = 5,58~mm$.<br>
+                Vị trí trùng: $x = m \\cdot 5,58~mm$ (với $m \\in Z$).
+                `
+            },
+            {
+                id: 4,
+                title: "Bài 4: Lưỡng thấu kính Biê",
+                image: "https://i.postimg.cc/cLHkstZC/hinhbai4.png",
+                content: `Dùng một lưỡng thấu kính Biê để quan sát hiện tượng giao thoa như hình vẽ.<br><br>
+                a) Vẽ đường đi của các tia sáng xuất phát từ khe sáng S.<br>
+                b) Xác định vị trí và khoảng cách của hai ảnh thực $S_{1}$, $S_{2}$ của khe sáng S qua nửa thấu kính $L_{1},L_{2}$. Biết rằng tiêu cự của thấu kính $f=20~cm$. Bề rộng của khe hở giữa hai nửa thấu kính là $a = 1~mm$, khoảng cách từ khe sáng S tới lưỡng thấu kính là $d=40~cm$.<br>
+                c) Màn quan sát đặt cách lưỡng thấu kính một đoạn $s=80~cm$. Tính bề rộng của miền giao thoa, khoảng cách giữa hai vân sáng liên tiếp và tổng số vân sáng có trên màn quan sát. Cho biết bước sóng ánh sáng dùng trong thí nghiệm $\\lambda=0,55~\\mu m$.<br>
+                d) Sau ảnh S, người ta đặt một bản mỏng thủy tinh mặt song song, dày $e=8~mm$, chiết suất $n=1,5$ vuông góc với quang trục của lưỡng thấu kính và mặt phẳng tới chứa ảnh S. Xác định độ dịch chuyển của hệ thống giao thoa.`,
+                solution: `
+                <strong>b) Vị trí và khoảng cách hai ảnh $S_1, S_2$:</strong><br>
+                - Vị trí ảnh: Áp dụng công thức thấu kính $\\frac{1}{f} = \\frac{1}{d} + \\frac{1}{d'}$.<br>
+                $\\frac{1}{20} = \\frac{1}{40} + \\frac{1}{d'} \\Rightarrow \\frac{1}{d'} = \\frac{1}{40} \\Rightarrow d' = 40~cm$.<br>
+                - Khoảng cách hai ảnh $S_1S_2$ (gọi là $A$):<br>
+                Ta có tỉ lệ: $\\frac{A}{a_{tk}} = \\frac{d+d'}{d}$ (với $a_{tk}=1mm$ là khoảng cách hai quang tâm).<br>
+                $A = a_{tk} (1 + \\frac{d'}{d}) = 1 (1 + \\frac{40}{40}) = 2~mm$.<br><br>
+
+                <strong>c) Bề rộng miền giao thoa và số vân:</strong><br>
+                - Khoảng vân $i$: Khoảng cách từ nguồn ($S_1, S_2$) đến màn là $D = s - d' = 80 - 40 = 40~cm = 0,4~m$.<br>
+                (Lưu ý: Màn cách kính 80cm, ảnh cách kính 40cm $\\rightarrow$ khoảng cách từ ảnh đến màn là 40cm).<br>
+                $i = \\frac{\\lambda D}{A} = \\frac{0,55 \\cdot 10^{-6} \\cdot 0,4}{2 \\cdot 10^{-3}} = 0,11 \\cdot 10^{-3}~m = 0,11~mm$.<br>
+                - Bề rộng trường giao thoa $L$: Dùng tam giác đồng dạng từ hình vẽ.<br>
+                $L = A \\frac{s - d'}{d'} = 2 \\cdot \\frac{40}{40} = 2~mm$.<br>
+                (Hoặc tính góc mở chùm tia).<br>
+                - Số vân sáng: $N = 2 [\\frac{L}{2i}] + 1 = 2 [\\frac{2}{2 \\cdot 0,11}] + 1 = 2 [9,09] + 1 = 19$ vân sáng.<br><br>
+
+                <strong>d) Độ dịch chuyển khi đặt bản mỏng:</strong><br>
+                (Câu này đề bài hơi lạ "Sau ảnh S... đặt bản mỏng". Giả sử đặt bản mỏng sau một trong hai nửa thấu kính hoặc trên đường đi của một chùm tia).<br>
+                Nếu đặt bản mỏng bề dày $e=8mm$ (rất lớn) trên đường đi của một chùm tia, độ dịch chuyển:<br>
+                $x_0 = \\frac{D(n-1)e}{A} = \\frac{400(1,5-1) \\cdot 8}{2} = 800~mm$ (Rất lớn, hệ vân chạy khỏi trường giao thoa).
+                `
+            },
+            {
+                id: 5,
+                title: "Bài 5: Màng mỏng trên bản thủy tinh",
+                content: `Trên một bản thủy tinh phẳng (chiết suất $n=1,5$), người ta phủ một màng mỏng có chiết suất $n^{\\prime}=1,4$. Một chùm tia sáng đơn sắc song song, bước sóng $\\lambda=0,6~\\mu m$ được chiếu gần vuông góc với mặt bản. Tính bề dày của màng mỏng biết rằng do hiện tượng giao thoa, chùm tia phản xạ có cường độ sáng cực tiểu.`,
+                solution: `
+                <strong>Phân tích sự đổi pha:</strong><br>
+                - Ánh sáng đi từ Không khí ($n_0=1$) $\\rightarrow$ Màng ($n'=1,4$) $\\rightarrow$ Thủy tinh ($n=1,5$).<br>
+                - Phản xạ tại mặt trên (KK/Màng): $n_0 < n'$ $\\rightarrow$ Có đổi pha $\\pi$ (thêm $\\lambda/2$).<br>
+                - Phản xạ tại mặt dưới (Màng/Kính): $n' < n$ $\\rightarrow$ Có đổi pha $\\pi$ (thêm $\\lambda/2$).<br>
+                - Cả hai tia phản xạ đều đổi pha giống nhau $\\rightarrow$ Hiệu quang trình chỉ phụ thuộc độ dày quang học: $\\Delta L = 2 d n'$.<br><br>
+
+                <strong>Điều kiện cực tiểu giao thoa (Triệt tiêu):</strong><br>
+                Hai sóng ngược pha nhau: $\\Delta L = (k + 0,5)\\lambda$.<br>
+                $2 d n' = (k + 0,5)\\lambda$.<br>
+                Suy ra bề dày: $d = \\frac{(2k+1)\\lambda}{4n'}$.<br>
+                Với $k=0$ (bề dày nhỏ nhất):<br>
+                $d_{min} = \\frac{\\lambda}{4n'} = \\frac{0,6}{4 \\cdot 1,4} = \\frac{0,6}{5,6} \\approx 0,107~\\mu m$.
+                `
+            },
+            {
+                id: 6,
+                title: "Bài 6: Gương Frenen",
+                content: `Cho một hệ thống gương Frenen $G_{1}G_{2}$ đặt nghiêng nhau một góc $\\alpha=\\frac{2,62}{1000}~radian$. Nguồn điểm O đặt trước hai gương, cách giao tuyến C của hai gương một đoạn $r = 1~m$ phát ra ánh sáng xanh có bước sóng $\\lambda=0,55~\\mu m$. Góc $\\angle G_{1}CO=30^{\\circ}$, bề rộng của mỗi gương bằng $L=25~mm$.<br><br>
+                Tính:<br>
+                a) Khoảng cách giữa các ảnh ảo $O_{1}$, $O_{2}$ cho bởi hai gương $G_{1}$, $G_{2}$.<br>
+                b) Bề rộng của các vân giao thoa (khoảng cách giữa hai vân sáng hoặc hai vân tối liên tiếp) trên một màn quan sát E đặt song song với $O_{1}O_{2}$ và cách giao tuyến một đoạn $d=1~m$.<br>
+                c) Số vân sáng có trên màn quan sát.`,
+                solution: `
+                <strong>a) Khoảng cách hai ảnh ảo $O_1, O_2$:</strong><br>
+                Ta có $a = O_1 O_2 = 2 r \\sin\\alpha \\approx 2 r \\alpha$ (vì $\\alpha$ nhỏ).<br>
+                $a = 2 \\cdot 1 \\cdot \\frac{2,62}{1000} = 5,24 \\cdot 10^{-3}~m = 5,24~mm$.<br><br>
+
+                <strong>b) Khoảng vân $i$:</strong><br>
+                Khoảng cách từ nguồn ($O_1, O_2$) đến màn: $D = r + d = 1 + 1 = 2~m$.<br>
+                $i = \\frac{\\lambda D}{a} = \\frac{0,55 \\cdot 10^{-6} \\cdot 2}{5,24 \\cdot 10^{-3}} \\approx 0,21~mm$.<br><br>
+
+                <strong>c) Số vân sáng:</strong><br>
+                Bề rộng trường giao thoa $MN$ (vùng chồng phủ của 2 chùm phản xạ):<br>
+                $MN = 2 d \\tan(\\alpha_{guong}) \\approx 2 d \\frac{L \\cos 30^\\circ}{r}$. (Công thức gần đúng hoặc tính hình học chính xác).<br>
+                Tuy nhiên, cách đơn giản thường dùng cho gương Fresnel: Trường giao thoa rộng $L_{GT} = 2 d \\alpha$ (không chính xác lắm nếu gương hẹp).<br>
+                Tính chính xác hơn theo hình học: Vùng giao thoa chắn bởi 2 tia phản xạ mép gương.<br>
+                Giả sử trường giao thoa $L_{GT} \\approx 2 d \\cdot \\frac{L}{r} \\cos(30^o)$ (Do gương đặt nghiêng).<br>
+                Hoặc dùng công thức gần đúng $P = 2 d \\frac{L}{r} = 2 \\cdot 1 \\cdot 0,025 = 50mm$ (nếu góc tới vuông góc).<br>
+                Số vân: $N = \\frac{L_{GT}}{i}$.
+                `
+            },
+            {
+                id: 7,
+                title: "Bài 7: Lớp phủ chống phản xạ",
+                content: `Để làm giảm sự mất ánh sáng do phản chiếu trên một mặt thủy tinh, người ta phủ lên thủy tinh một lớp mỏng chất có chiết suất $n^{\\prime}=\\sqrt{n}$ trong đó $n$ là chiết suất của thủy tinh. Trong trường hợp này, biên độ của những dao động sóng phản xạ từ hai mặt của lớp mỏng sẽ bằng nhau. Hỏi bề dày nhỏ nhất của lớp mỏng bằng bao nhiêu để khả năng phản xạ của thủy tinh theo hướng pháp tuyến sẽ bằng không đối với ánh sáng bước sóng $\\lambda=0,6~\\mu m$?`,
+                solution: `
+                <strong>Điều kiện triệt tiêu phản xạ:</strong><br>
+                - Môi trường: KK ($n_0=1$) $\\rightarrow$ Lớp phủ ($n'=\\sqrt{n}$) $\\rightarrow$ Thủy tinh ($n$).<br>
+                - Vì $1 < \\sqrt{n} < n$ nên phản xạ ở cả 2 mặt phân cách đều đổi pha $\\pi$.<br>
+                - Hiệu quang trình: $\\Delta L = 2 d n'$.<br>
+                - Để triệt tiêu (cường độ bằng 0): Hai sóng ngược pha $\\rightarrow \\Delta L = (k+0,5)\\lambda$.<br>
+                $2 d n' = (k+0,5)\\lambda$.<br>
+                Để bề dày nhỏ nhất ($k=0$): $2 d_{min} n' = 0,5 \\lambda \\Rightarrow d_{min} = \\frac{\\lambda}{4n'}$.<br>
+                Với $n=1,5$ (thủy tinh thường) $\\Rightarrow n'=\\sqrt{1,5} \\approx 1,225$. (Đề không cho n cụ thể, ta để công thức tổng quát).<br>
+                Nếu đề chỉ hỏi biểu thức: $d_{min} = \\frac{\\lambda}{4\\sqrt{n}}$.<br>
+                Nếu giả sử $n=1,5$: $d_{min} = \\frac{0,6}{4 \\cdot 1,225} \\approx 0,122~\\mu m$.
+                `
+            },
+            {
+                id: 8,
+                title: "Bài 8: Giao thoa ánh sáng khuếch tán",
+                content: `Một chùm ánh sáng khuếch tán đơn sắc bước sóng $\\lambda=0,6~\\mu m$ đập vào một bản mỏng thủy tinh (chiết suất $n=1,5$). Xác định bề dày của bản nếu khoảng cách giữa hai vân tối liên tiếp của ánh sáng phản xạ quan sát được ở các góc lần lượt tính từ pháp tuyến bằng $i=45^{\\circ}$, và góc tiếp theo lệch $\\delta=3^{\\circ}$.`,
+                solution: `
+                <strong>Giao thoa vân cùng độ nghiêng:</strong><br>
+                Hiệu quang trình: $\\Delta L = 2d\\sqrt{n^2 - \\sin^2 i}$.<br>
+                Do phản xạ trên bản thủy tinh (trong không khí), một mặt đổi pha, một mặt không $\\rightarrow$ cộng thêm $\\lambda/2$.<br>
+                Điều kiện vân tối: $2d\\sqrt{n^2 - \\sin^2 i} + \\frac{\\lambda}{2} = (k+0,5)\\lambda \\Rightarrow 2d\\sqrt{n^2 - \\sin^2 i} = k\\lambda$.<br><br>
+                
+                Ta có 2 vân tối liên tiếp ứng với góc $i_1 = 45^\\circ$ và $i_2 = 45^\\circ - 3^\\circ = 42^\\circ$ (hoặc cộng thêm, nhưng $i$ tăng thì $\\cos r$ giảm $\\rightarrow$ k giảm. Hai vân liên tiếp k chênh nhau 1).<br>
+                $2d\\sqrt{n^2 - \\sin^2 i_1} = k\\lambda$ (1)<br>
+                $2d\\sqrt{n^2 - \\sin^2 i_2} = (k+1)\\lambda$ (2) (Lấy $k+1$ vì $i_2 < i_1$ nên căn lớn hơn).<br>
+                Trừ vế theo vế:<br>
+                $2d (\\sqrt{n^2 - \\sin^2 42^\\circ} - \\sqrt{n^2 - \\sin^2 45^\\circ}) = \\lambda$.<br>
+                Tính toán:<br>
+                $\\sin^2 45^\\circ = 0,5$. $\\sqrt{1,5^2 - 0,5} = \\sqrt{1,75} \\approx 1,3229$.<br>
+                $\\sin 42^\\circ \\approx 0,669 \\rightarrow \\sin^2 42^\\circ \\approx 0,4477$. $\\sqrt{1,5^2 - 0,4477} \\approx 1,3425$.<br>
+                Hiệu: $1,3425 - 1,3229 = 0,0196$.<br>
+                $2d \\cdot 0,0196 = 0,6~\\mu m \\Rightarrow d = \\frac{0,6}{2 \\cdot 0,0196} \\approx 15,3~\\mu m$.
+                `
+            },
+            {
+                id: 9,
+                title: "Bài 9: Nêm không khí",
+                content: `Chiếu một chùm tia sáng đơn sắc song song và thẳng góc với mặt dưới của một nêm không khí. Ánh sáng tới có bước sóng $\\lambda=0,6~\\mu m$. Tìm góc nghiêng của nêm biết rằng trên $1~cm$ dài của mặt nêm, người ta quan sát thấy 10 vân giao thoa.`,
+                solution: `
+                <strong>Góc nghiêng của nêm $\\alpha$:</strong><br>
+                Khoảng vân giao thoa nêm (vân cùng độ dày): $i = \\frac{\\lambda}{2n\\alpha}$.<br>
+                Với nêm không khí $n=1$, góc $\\alpha$ nhỏ ($sin\\alpha \\approx \\alpha$).<br>
+                $i = \\frac{\\lambda}{2\\alpha}$.<br>
+                Theo đề: 10 vân trên 1 cm $\\rightarrow$ Khoảng cách 10 vân (9 khoảng vân?) hay "quan sát thấy 10 vân" trong khoảng 1cm. Thường hiểu là khoảng vân $i = \\frac{1~cm}{10} = 1~mm = 10^{-3}~m$.<br>
+                Suy ra: $\\alpha = \\frac{\\lambda}{2i} = \\frac{0,6 \\cdot 10^{-6}}{2 \\cdot 10^{-3}} = 0,3 \\cdot 10^{-3}~rad = 3 \\cdot 10^{-4}~rad$.<br>
+                (Lưu ý: Nếu hiểu là 10 vân chiếm đoạn dài L thì $(10-1)i = L$, kết quả sẽ khác chút ít, nhưng thường bài tập lý đại cương hiểu đơn giản $i = L/N$).
+                `
+            },
+            {
+                id: 10,
+                title: "Bài 10: Vân tròn Newton",
+                content: `Chiếu một chùm tia sáng đơn sắc song song và thẳng góc với bản thủy tinh phẳng của một hệ thống vân tròn Niutơn. Đường kính của vân tối thứ tư đo được $d_{4}=9~mm$ (coi tâm của hệ thống là vân tối thứ không). Tìm bước sóng của ánh sáng tới biết rằng bán kính mặt lồi của thấu kính $R=8,6~m$, giữa thấu kính và bản thủy tinh là không khí.`,
+                solution: `
+                <strong>Tìm bước sóng $\\lambda$:</strong><br>
+                Bán kính vân tối thứ $k$ trong hệ vân tròn Newton (phản xạ):<br>
+                $r_k = \\sqrt{k R \\lambda}$.<br>
+                Đường kính vân tối thứ 4 ($k=4$): $d_4 = 2 r_4 = 2 \\sqrt{4 R \\lambda} = 4 \\sqrt{R \\lambda}$.<br>
+                Theo đề $d_4 = 9~mm = 9 \\cdot 10^{-3}~m$.<br>
+                $(9 \\cdot 10^{-3})^2 = 16 R \\lambda$.<br>
+                $81 \\cdot 10^{-6} = 16 \\cdot 8,6 \\cdot \\lambda$.<br>
+                $\\lambda = \\frac{81 \\cdot 10^{-6}}{137,6} \\approx 0,588 \\cdot 10^{-6}~m = 0,588~\\mu m$.
+                `
+            },
+            {
+                id: 11,
+                title: "Bài 11: Nêm thủy tinh",
+                content: `Một chùm tia sáng có bước sóng $\\lambda=0,55~\\mu m$ được rọi vuông góc với mặt một nêm thủy tinh (chiết suất $n=1,5$). Người ta quan sát hệ thống vân giao thoa của chùm tia phản xạ và thấy rằng khoảng cách giữa hai vân tối liên tiếp bằng $i = 0,21~mm$.<br><br>
+                a) Xác định góc nghiêng giữa hai mặt nêm.<br>
+                b) Tìm độ đơn sắc của chùm tia (đặc trưng bởi $\\frac{\\Delta\\lambda}{\\lambda}$) nếu các vân giao thoa biến mất ở khoảng cách $l=1,5~cm$ (tính từ đỉnh của nêm).`,
+                solution: `
+                <strong>a) Góc nghiêng $\\alpha$:</strong><br>
+                Khoảng vân $i = \\frac{\\lambda}{2n\\alpha}$.<br>
+                $\\alpha = \\frac{\\lambda}{2ni} = \\frac{0,55 \\cdot 10^{-6}}{2 \\cdot 1,5 \\cdot 0,21 \\cdot 10^{-3}} = \\frac{0,55}{0,63} \\cdot 10^{-3} \\approx 8,73 \\cdot 10^{-4}~rad$.<br><br>
+
+                <strong>b) Độ đơn sắc $\\frac{\\Delta\\lambda}{\\lambda}$:</strong><br>
+                Hiện tượng vân biến mất (trùng vân) xảy ra khi vân sáng của bước sóng $\\lambda$ trùng với vân tối của bước sóng $\\lambda + \\Delta \\lambda$ (hoặc ngược lại).<br>
+                Tại vị trí $l = 1,5~cm$, bậc giao thoa $k \\approx \\frac{l}{i} = \\frac{15}{0,21} \\approx 71$.<br>
+                Điều kiện trùng vân tới mức xóa nhòa: $k \\Delta \\lambda \\approx \\lambda$ (hoặc $\\lambda/2$ tùy tiêu chuẩn, thường dùng giới hạn $k_{max} = \\frac{\\lambda}{\\Delta \\lambda}$).<br>
+                $\\frac{\\Delta \\lambda}{\\lambda} = \\frac{1}{k} = \\frac{i}{l} = \\frac{0,21}{15} = 0,014$ (hay $1,4\\%$).
+                `
+            },
+            {
+                id: 12,
+                title: "Bài 12: Hệ hai thấu kính",
+                image: "https://i.postimg.cc/qMmQZBKm/hinhbai12.png",
+                content: `Hai thấu kính thủy tinh mỏng giống nhau, một mặt phẳng một mặt cầu lồi, được đặt tiếp xúc với nhau ở các mặt cầu chung (hình vẽ). Xác định độ tụ của hệ thấu kính trên, biết rằng nếu quan sát vân phản xạ của ánh sáng bước sóng $\\lambda=0,6~\\mu m$ thì đường kính của vân tròn sáng Niutơn thứ 5 bằng $D_{5}=1,5~mm$. Cho chiết suất của thủy tinh $n=1,5$.`,
+                solution: `
+                <strong>Độ tụ của hệ thấu kính:</strong><br>
+                - Khe hở không khí giữa hai mặt cầu có bề dày $d(r) = d_1 + d_2 \\approx \\frac{r^2}{2R} + \\frac{r^2}{2R} = \\frac{r^2}{R}$ (do 2 thấu kính giống nhau bán kính R).<br>
+                - Điều kiện vân sáng (phản xạ): $2d = (k+0,5)\\lambda$ (lưu ý đổi pha ở 1 mặt).<br>
+                - Tuy nhiên, ở đây đề cho "vân tròn sáng Newton thứ 5". Với vân Newton cổ điển (tiếp xúc điểm), tâm là tối (k=0). Vân sáng thứ 1 là k=0 (hoặc k=1 tùy quy ước, thường sáng 1 ứng với hiệu quang trình $0,5\\lambda$, sáng 5 ứng với $4,5\\lambda$).<br>
+                Giả sử vân sáng thứ $k$: $2 \\frac{r^2}{R} = (k-0,5)\\lambda$ (nếu k=1,2..).<br>
+                Dùng công thức bán kính vân sáng: $r_k^2 = \\frac{(2k-1)\\lambda R_{td}}{2}$ với $R_{td}$ là bán kính tương đương. Ở đây $1/R_{td} = 1/R + 1/R = 2/R \\rightarrow R_{td} = R/2$.<br>
+                Vậy $r_k^2 = \\frac{(2k-1)\\lambda R}{4}$.<br>
+                Với vân sáng thứ 5 ($k=5$): $r_5^2 = \\frac{9 \\lambda R}{4}$.<br>
+                Đường kính $D_5 = 2 r_5 \\Rightarrow r_5 = 0,75~mm$.<br>
+                $R = \\frac{4 r_5^2}{9 \\lambda} = \\frac{4 \\cdot (0,75 \\cdot 10^{-3})^2}{9 \\cdot 0,6 \\cdot 10^{-6}} = \\frac{2,25 \\cdot 10^{-6}}{5,4 \\cdot 10^{-6}} \\approx 0,417~m$.<br>
+                - Độ tụ của 1 thấu kính phẳng lồi: $D_1 = (n-1)\\frac{1}{R}$.<br>
+                - Độ tụ hệ 2 thấu kính ghép sát: $D_{he} = 2 D_1 = \\frac{2(n-1)}{R}$.<br>
+                $D_{he} = \\frac{2(1,5-1)}{0,417} = \\frac{1}{0,417} \\approx 2,4~dp$.
+                `
+            },
+            {
+                id: 13,
+                title: "Bài 13: Vân Newton có chất lỏng",
+                content: `Một mặt cầu của một thấu kính một mặt phẳng, một mặt lồi được đặt tiếp xúc với một bản thủy tinh phẳng. Chiết suất của thấu kính và của bản thủy tinh lần lượt bằng $n_1 = 1,50$ và $n_{2}=1,70$. Bán kính cong của mặt cầu của thấu kính là $R=100~cm$, khoảng không gian giữa thấu kính và bản phẳng chứa đầy một chất có chiết suất $n=1,63$. Xác định bán kính của vân tối Niutơn thứ 5 nếu quan sát vân giao thoa bằng ánh sáng phản xạ, cho bước sóng của ánh sáng $\\lambda = 0,50~\\mu m$.`,
+                solution: `
+                <strong>Phân tích đổi pha và tính bán kính:</strong><br>
+                - Thứ tự chiết suất: Thấu kính $n_1=1,5$ < Chất lỏng $n=1,63$ < Bản phẳng $n_2=1,7$.<br>
+                - Phản xạ tại mặt trên lớp lỏng (Kính/Lỏng): $1,5 < 1,63 \\rightarrow$ Đổi pha $\\pi$.<br>
+                - Phản xạ tại mặt dưới lớp lỏng (Lỏng/Bản): $1,63 < 1,7 \\rightarrow$ Đổi pha $\\pi$.<br>
+                - Cả 2 mặt đều đổi pha $\\rightarrow$ triệt tiêu nhau $\\rightarrow$ Không cộng thêm $\\lambda/2$ vào hiệu quang trình.<br>
+                - Hiệu quang trình: $\\Delta L = 2 d n$.<br>
+                - Điều kiện vân tối: $\\Delta L = (k+0,5)\\lambda$ (Ngược với trường hợp Newton cổ điển).<br>
+                - Bề dày nêm không khí: $d \\approx \\frac{r^2}{2R}$.<br>
+                Thay vào: $2 n \\frac{r^2}{2R} = (k+0,5)\\lambda \\Rightarrow r^2 = \\frac{(k+0,5)\\lambda R}{n}$.<br>
+                - Vân tối thứ 5 ($k=4$ nếu đếm từ 0, hoặc $k=5$ tùy quy ước. Nếu tâm không phải là tối (do điều kiện trên tâm sáng), thì tối thứ 1 là k=0. Tối 5 là k=4).<br>
+                Lấy $k=4$: $r_5 = \\sqrt{\\frac{4,5 \\cdot 0,5 \\cdot 10^{-6} \\cdot 1}{1,63}} = \\sqrt{1,38 \\cdot 10^{-6}} \\approx 1,17~mm$.
+                `
+            },
+            {
+                id: 14,
+                title: "Bài 14: Giao thoa kế Michelson (Dịch chuyển gương)",
+                content: `Trong một thí nghiệm giao thoa kế Maikenxơn, khi dịch chuyển gương di động một khoảng $L = 0,161~mm$ người ta quan sát thấy hình giao thoa dịch đi 500 vân. Tìm bước sóng của ánh sáng dùng trong thí nghiệm.`,
+                solution: `
+                <strong>Bước sóng $\\lambda$:</strong><br>
+                Khi gương dịch chuyển một đoạn $L$, hiệu quang trình thay đổi một lượng $\\Delta L_{opt} = 2L$.<br>
+                Sự thay đổi này tương ứng với $N$ khoảng vân (vân dịch chuyển N lần).<br>
+                $2L = N \\lambda$.<br>
+                $\\lambda = \\frac{2L}{N} = \\frac{2 \\cdot 0,161 \\cdot 10^{-3}}{500} = \\frac{0,322 \\cdot 10^{-3}}{500} = 0,644 \\cdot 10^{-6}~m = 0,644~\\mu m$.
+                `
+            },
+            {
+                id: 15,
+                title: "Bài 15: Giao thoa kế Michelson (Dãn nở nhiệt)",
+                content: `Người ta dùng giao thoa kế Maikenxơn để đo độ dãn nở dài của một vật. Ánh sáng đơn sắc dùng trong thí nghiệm có bước sóng $\\lambda=610~nm$. Khi dịch chuyển gương di động từ vị trí ban đầu (ứng với lúc vật chưa nóng) đến vị trí cuối cùng (ứng với lúc vật đã nung nóng), người ta thấy có 5 vạch dịch chuyển trong kính quan sát. Hỏi sau khi nung, vật đã dài thêm bao nhiêu?`,
+                solution: `
+                <strong>Độ dãn nở (độ dịch chuyển gương):</strong><br>
+                Tương tự bài 14, độ dịch chuyển của gương chính là độ dài thêm của vật (nếu vật gắn vào gương).<br>
+                $\\Delta l = L_{guong}$.<br>
+                $2 \\Delta l = N \\lambda$.<br>
+                $\\Delta l = \\frac{N \\lambda}{2} = \\frac{5 \\cdot 610 \\cdot 10^{-9}}{2} = 1525 \\cdot 10^{-9}~m = 1,525~\\mu m$.
+                `
+            },
+            {
+                id: 16,
+                title: "Bài 16: Đo chiết suất khí Amoniac",
+                content: `Để đo chiết suất của khí amoniac, trên đường đi của một chùm tia trong giao thoa kế Maikenxơn, người ta đặt một ống dài rút chân không dài $l=14~cm$. Các đầu ống được nút kín bởi các bản thủy tinh phẳng mặt song song. Khi bơm đầy khí amoniac vào ống, người ta thấy hình giao thoa dịch đi 180 vân. Tìm chiết suất của khí amoniac, biết rằng ánh sáng dùng trong thí nghiệm có bước sóng $\\lambda=0,59~\\mu m$.`,
+                solution: `
+                <strong>Chiết suất khí Amoniac:</strong><br>
+                - Ban đầu (chân không): chiết suất $n=1$.<br>
+                - Sau khi bơm khí: chiết suất $n$.<br>
+                - Ánh sáng đi qua ống 2 lần (đi và về).<br>
+                - Độ biến thiên quang trình: $\\Delta L = 2 (n l - 1 l) = 2 l (n - 1)$.<br>
+                - Số vân dịch chuyển: $\\Delta L = N \\lambda$.<br>
+                $2 l (n - 1) = N \\lambda$.<br>
+                $n - 1 = \\frac{N \\lambda}{2l} = \\frac{180 \\cdot 0,59 \\cdot 10^{-6}}{2 \\cdot 0,14}$.<br>
+                $n - 1 = \\frac{106,2 \\cdot 10^{-6}}{0,28} \\approx 3,79 \\cdot 10^{-4}$.<br>
+                $n = 1 + 0,000379 = 1,000379$.
+                `
+            }
+        ];
+
+        // State variables
+        let selectedId = 1;
+        let isSidebarOpen = false;
+        let searchTerm = "";
+
+        // DOM Elements
+        const exerciseListEl = document.getElementById('exercise-list');
+        const headerCardEl = document.getElementById('header-card');
+        const contentCardEl = document.getElementById('content-card');
+        const emptyStateEl = document.getElementById('empty-state');
+        const titleDisplayEl = document.getElementById('exercise-title-display');
+        const idDisplayEl = document.getElementById('exercise-id-display');
+        const contentDisplayEl = document.getElementById('exercise-content');
+        const imageContainerEl = document.getElementById('image-container');
+        const exerciseImageEl = document.getElementById('exercise-image');
+        const searchInputEl = document.getElementById('search-input');
+        const sidebarEl = document.getElementById('sidebar');
+        const overlayEl = document.getElementById('sidebar-overlay');
+        const menuBtnEl = document.getElementById('mobile-menu-btn');
+        const menuIconEl = document.getElementById('menu-icon');
+        const solutionContainerEl = document.getElementById('solution-container');
+        const solutionContentEl = document.getElementById('solution-content');
+        const toggleSolutionBtn = document.getElementById('toggle-solution-btn');
+
+        // Functions
+        function renderSidebar() {
+            exerciseListEl.innerHTML = '';
+            
+            const filteredExercises = exercises.filter(ex => 
+                ex.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                ex.content.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            if (filteredExercises.length === 0) {
+                exerciseListEl.innerHTML = `
+                    <div class="text-center py-8 text-gray-400 text-sm">
+                        Không tìm thấy bài tập nào
+                    </div>
+                `;
+                return;
+            }
+
+            filteredExercises.forEach(ex => {
+                const btn = document.createElement('button');
+                const isSelected = ex.id === selectedId;
+                
+                btn.className = `w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200 flex items-center justify-between group mb-1 ${
+                    isSelected 
+                        ? 'bg-indigo-600 text-white shadow-md' 
+                        : 'text-gray-600 hover:bg-indigo-50 hover:text-indigo-700'
+                }`;
+                
+                btn.innerHTML = `
+                    <span class="truncate pr-2">${ex.title}</span>
+                    ${isSelected ? '<i data-lucide="chevron-right" class="w-4 h-4"></i>' : ''}
+                `;
+                
+                btn.onclick = () => selectExercise(ex.id);
+                exerciseListEl.appendChild(btn);
+            });
+            
+            lucide.createIcons();
+        }
+
+        function renderContent() {
+            const exercise = exercises.find(ex => ex.id === selectedId);
+            
+            if (!exercise) {
+                headerCardEl.classList.add('hidden');
+                contentCardEl.classList.add('hidden');
+                emptyStateEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyStateEl.classList.add('hidden');
+            headerCardEl.classList.remove('hidden');
+            contentCardEl.classList.remove('hidden');
+
+            // Reset Solution State
+            solutionContainerEl.classList.remove('show');
+            toggleSolutionBtn.innerHTML = `
+                <i data-lucide="eye" class="w-5 h-5"></i>
+                <span>Xem lời giải chi tiết</span>
+            `;
+
+            // Update Text Info
+            titleDisplayEl.textContent = exercise.title;
+            idDisplayEl.textContent = `ID: ${exercise.id}`;
+            contentDisplayEl.innerHTML = exercise.content;
+            solutionContentEl.innerHTML = exercise.solution || "Đang cập nhật lời giải...";
+
+            // Update Image
+            if (exercise.image) {
+                imageContainerEl.classList.remove('hidden');
+                exerciseImageEl.src = exercise.image;
+            } else {
+                imageContainerEl.classList.add('hidden');
+                exerciseImageEl.src = '';
+            }
+
+            // Trigger Math Rendering
+            renderMathInElement(contentCardEl, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false},
+                    {left: '\\[', right: '\\]', display: true}
+                ],
+                throwOnError : false
+            });
+
+            // Re-init icons
+            lucide.createIcons();
+
+            // Scroll to top of content
+            document.getElementById('main-scroll-area').scrollTop = 0;
+        }
+
+        function toggleSolution() {
+            const isShown = solutionContainerEl.classList.contains('show');
+            
+            if (isShown) {
+                solutionContainerEl.classList.remove('show');
+                toggleSolutionBtn.innerHTML = `
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                    <span>Xem lời giải chi tiết</span>
+                `;
+            } else {
+                solutionContainerEl.classList.add('show');
+                toggleSolutionBtn.innerHTML = `
+                    <i data-lucide="eye-off" class="w-5 h-5"></i>
+                    <span>Ẩn lời giải</span>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function selectExercise(id) {
+            selectedId = id;
+            renderSidebar();
+            renderContent();
+            
+            if (window.innerWidth < 768) {
+                closeSidebar();
+            }
+        }
+
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            updateSidebarUI();
+        }
+
+        function closeSidebar() {
+            isSidebarOpen = false;
+            updateSidebarUI();
+        }
+
+        function updateSidebarUI() {
+            if (isSidebarOpen) {
+                sidebarEl.classList.remove('-translate-x-full');
+                overlayEl.classList.remove('hidden');
+                menuIconEl.setAttribute('data-lucide', 'x');
+            } else {
+                sidebarEl.classList.add('-translate-x-full');
+                overlayEl.classList.add('hidden');
+                menuIconEl.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        // Event Listeners
+        searchInputEl.addEventListener('input', (e) => {
+            searchTerm = e.target.value;
+            renderSidebar();
+        });
+
+        menuBtnEl.addEventListener('click', toggleSidebar);
+
+        // Initial Render
+        window.addEventListener('DOMContentLoaded', () => {
+            const checkKatex = setInterval(() => {
+                if (window.renderMathInElement) {
+                    clearInterval(checkKatex);
+                    renderSidebar();
+                    renderContent();
+                }
+            }, 100);
+            
+            lucide.createIcons();
+        });
+
+    </script>
+     <footer class="sc-contact-footer">
+        <div class="sc-footer-container">
+            <div class="sc-left-content">
+                <span>Design by <span class="sc-brand-name">Sơn Cris</span></span>
+            </div>
+            <div class="sc-right-content">
+                <a href="tel:0327208690" class="sc-social-btn btn-phone">
+                    <i class="fas fa-phone-alt"></i>
+                    <span class="sc-tooltip">0327.208.690</span>
+                </a>
+                <a href="https://web.facebook.com/sonsadboiz.12" target="_blank" class="sc-social-btn btn-facebook">
+                    <i class="fab fa-facebook-f"></i>
+                    <span class="sc-tooltip">Facebook</span>
+                </a>
+                <a href="https://www.tiktok.com/@chubodoihaybuon" target="_blank" class="sc-social-btn btn-tiktok">
+                    <i class="fab fa-tiktok"></i>
+                    <span class="sc-tooltip">TikTok</span>
+                </a>
+                <a href="https://www.instagram.com/son_cris3012/?__pwa=1" target="_blank" class="sc-social-btn btn-instagram">
+                    <i class="fab fa-instagram"></i>
+                    <span class="sc-tooltip">Instagram</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
